@@ -7,10 +7,10 @@
 
 ## اجرا
 
-فایل `index.html` را در مرورگر باز کنید یا از یک وب‌سرور استاتیک محلی استفاده کنید:
+فایل‌های وب در `docs/` هستند. از ریشهٔ مخزن، وب‌سرور محلی را اجرا کنید:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory docs
 ```
 
 سپس به `http://localhost:8000` بروید.
@@ -19,11 +19,10 @@ python3 -m http.server 8000
 
 1. در GitHub مخزن `mohamadmatinnazari9090-stack/minab-bot` را باز کنید.
 2. **Settings → General → Danger Zone → Change repository visibility → Make public** را انتخاب کنید و نام مخزن را برای تأیید وارد کنید. این کار تاریخچه و همه فایل‌های مخزن را عمومی می‌کند؛ هیچ API key یا secret را commit نکنید.
-3. به **Settings → Pages** بروید و **Source** را روی **GitHub Actions** بگذارید.
-4. از تب **Actions** گردش‌کار **Deploy static site to GitHub Pages** را باز و **Run workflow** را اجرا کنید.
-5. پس از موفقیت، سایت در `https://mohamadmatinnazari9090-stack.github.io/minab-bot/` در دسترس است.
+3. به **Settings → Pages** بروید و در **Deploy from a branch** شاخهٔ `main` و پوشهٔ `/docs` را انتخاب کنید.
+4. پس از موفقیت ساخت خودکار، سایت در `https://mohamadmatinnazari9090-stack.github.io/minab-bot/` در دسترس است.
 
-مخزن تا زمانی که visibility را تغییر ندهید خصوصی می‌ماند. صفحات GitHub با هر push خودکار منتشر نمی‌شود؛ workflow عمداً دستی است تا پیش از فعال‌سازی Pages اجرا نشود.
+مخزن تا زمانی که visibility را تغییر ندهید خصوصی می‌ماند. GitHub Pages پس از هر push به `main` از `docs/` می‌سازد.
 
 ## راه‌اندازی API مشترک Groq
 
@@ -40,7 +39,7 @@ python3 -m http.server 8000
    ```
 
    دستور Secret از شما می‌خواهد کلید را در ترمینال وارد کنید؛ آن را در مخزن یا چت قرار ندهید.
-4. از خروجی deploy نشانی Worker را بردارید. در `config.js` مقدار `apiEndpoint` را به نشانی کامل زیر تغییر دهید و push کنید:
+4. از خروجی deploy نشانی Worker را بردارید. در `docs/config.js` مقدار `apiEndpoint` را به نشانی کامل زیر تغییر دهید و push کنید:
 
    ```js
    apiEndpoint: "https://YOUR-WORKER.workers.dev/v1/chat/completions",
