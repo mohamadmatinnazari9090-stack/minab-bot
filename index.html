@@ -11,6 +11,7 @@
     <title>MINAB BOT | دستیار هوشمند</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
+    <script src="./config.js" defer></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
@@ -111,15 +112,11 @@
             <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </div>
-        <p class="settings-intro" data-i18n="settingsIntro">برای دریافت پاسخ واقعی، یک API سازگار با قالب OpenAI معرفی کنید. اطلاعات اتصال فقط در این مرورگر می‌ماند.</p>
-        <label class="field-label" for="endpointInput" data-i18n="endpoint">نشانی API</label>
-        <input class="settings-input" id="endpointInput" type="url" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="url" />
-        <span class="field-hint" data-i18n="endpointHint">نشانی کامل chat completions؛ برای نمونه، آدرس محلی سرویس خودتان.</span>
-        <label class="field-label" for="modelInput" data-i18n="modelName">نام مدل</label>
-        <input class="settings-input" id="modelInput" type="text" placeholder="نام مدلی که سرویس شما ارائه می‌کند" autocomplete="off" />
-        <label class="field-label" for="apiKeyInput" data-i18n="apiKey">کلید API (اختیاری)</label>
-        <input class="settings-input" id="apiKeyInput" type="password" placeholder="در صورت نیاز سرویس" autocomplete="new-password" />
-        <p class="warning-note"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></svg><span data-i18n="keyWarning">کلید در حافظه محلی مرورگر ذخیره می‌شود؛ برای استفاده عمومی، اتصال را پشت یک سرور امن خودتان قرار دهید.</span></p>
+        <p class="settings-intro" data-i18n="settingsIntro">برای گفت‌وگو، نشانی Worker اختصاصی MINAB را وارد کنید. کلید Groq فقط در backend می‌ماند.</p>
+        <label class="field-label" for="endpointInput" data-i18n="endpoint">نشانی Worker</label>
+        <input class="settings-input" id="endpointInput" type="url" placeholder="https://minab-bot-groq-proxy.example.workers.dev/v1/chat/completions" autocomplete="url" />
+        <span class="field-hint" data-i18n="endpointHint">نشانی کامل endpoint که پس از انتشار Worker دریافت می‌کنید.</span>
+        <p class="warning-note"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></svg><span data-i18n="keyWarning">کلید Groq را در این صفحه وارد نکنید؛ آن را فقط به‌صورت Secret در Cloudflare Worker تنظیم کنید.</span></p>
         <div class="settings-footer">
           <div class="settings-maintenance"><button class="text-button" type="button" id="clearSettings" data-i18n="clearConnection">پاک‌کردن اتصال</button><button class="text-button" type="button" id="clearHistory" data-i18n="clearHistory">حذف همه گفت‌وگوها</button></div>
           <div><button class="secondary-button" type="button" id="testConnection" data-i18n="testConnection">بررسی اتصال</button><button class="primary-button" type="submit" data-i18n="saveSettings">ذخیره تنظیمات</button></div>

@@ -9,10 +9,10 @@ const translations = {
     notConfigured: "مدل پیکربندی نشده", assistant: "دستیار MINAB", offlineReady: "آماده اتصال",
     privateSession: "ذخیره محلی", enterToSend: "برای ارسال Enter بزن",
     disclaimer: "MINAB BOT ممکن است اشتباه کند. پاسخ‌های مهم را بررسی کنید.", connection: "اتصال",
-    connectionSettings: "تنظیمات هوش مصنوعی",
-    settingsIntro: "برای دریافت پاسخ واقعی، یک API سازگار با قالب OpenAI معرفی کنید. اطلاعات اتصال فقط در این مرورگر می‌ماند.",
-    endpoint: "نشانی API", endpointHint: "نشانی کامل chat completions؛ برای نمونه، آدرس محلی سرویس خودتان.",
-    modelName: "نام مدل", apiKey: "کلید API (اختیاری)", keyWarning: "کلید در حافظه محلی مرورگر ذخیره می‌شود؛ برای استفاده عمومی، اتصال را پشت یک سرور امن خودتان قرار دهید.",
+    connectionSettings: "اتصال به هوش مصنوعی",
+    settingsIntro: "برای گفت‌وگو، نشانی Worker اختصاصی MINAB را وارد کنید. کلید Groq فقط در backend می‌ماند.",
+    endpoint: "نشانی Worker", endpointHint: "نشانی کامل endpoint که پس از انتشار Worker دریافت می‌کنید.",
+    keyWarning: "کلید Groq را در این صفحه وارد نکنید؛ آن را فقط به‌صورت Secret در Cloudflare Worker تنظیم کنید.",
     clearConnection: "پاک‌کردن اتصال", testConnection: "بررسی اتصال", saveSettings: "ذخیره تنظیمات",
     greeting: "هوش مصنوعی، با سلیقه‌ی تو.",
     welcomeCopy: "من MINAB هستم؛ رابطی برای گفت‌وگو با مدل دلخواهت. پیام‌ها پس از ارسال به سرویس انتخابی تو می‌روند. برای شروع، اتصال را تنظیم کن یا یکی از پیشنهادها را انتخاب کن.",
@@ -39,10 +39,10 @@ const translations = {
     notConfigured: "No model configured", assistant: "MINAB Assistant", offlineReady: "Ready to connect",
     privateSession: "Local history", enterToSend: "Press Enter to send",
     disclaimer: "MINAB BOT can make mistakes. Check important answers.", connection: "CONNECTION",
-    connectionSettings: "AI connection settings",
-    settingsIntro: "Connect an OpenAI-compatible API to get real responses. Connection details stay in this browser.",
-    endpoint: "API endpoint", endpointHint: "Full chat completions URL, for example your own local service.",
-    modelName: "Model name", apiKey: "API key (optional)", keyWarning: "The key is stored in this browser only. For public use, put your connection behind your own secure server.",
+    connectionSettings: "Connect to AI",
+    settingsIntro: "Enter the MINAB Worker URL. Your Groq key stays on the backend.",
+    endpoint: "Worker URL", endpointHint: "The full endpoint URL shown after you deploy the Worker.",
+    keyWarning: "Do not enter your Groq key here. Store it as a Cloudflare Worker secret only.",
     clearConnection: "Clear connection", testConnection: "Test connection", saveSettings: "Save settings",
     greeting: "AI, tailored to you.",
     welcomeCopy: "I'm MINAB, an interface for chatting with the model you choose. Messages are sent to that service when you submit them. Configure your connection or pick a suggestion to get started.",
@@ -72,7 +72,14 @@ const settingsDialog = $("#settingsDialog");
 let locale = localStorage.getItem("minab-bot-locale") || "fa";
 let activeChatId = null;
 let chats = loadJson(STORAGE_KEY, []);
-let settings = loadJson(SETTINGS_KEY, { endpoint: "", model: "", apiKey: "" });
+const storedSettings = loadJson(SETTINGS_KEY, null);
+let settings = {
+  endpoint: storedSettings?.endpoint ?? window.MINAB_CONFIG?.apiEndpoint ?? "",
+  model: "Groq AI",
+};
+if (storedSettings && Object.hasOwn(storedSettings, "apiKey")) {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ endpoint: settings.endpoint }));
+}
 let busy = false;
 let verifiedSettings = "";
 
@@ -258,30 +265,22 @@ function endpointIsSafe(value) {
 
 function openSettings() {
   $("#endpointInput").value = settings.endpoint || "";
-  $("#modelInput").value = settings.model || "";
-  $("#apiKeyInput").value = settings.apiKey || "";
   $("#settingsStatus").textContent = "";
   settingsDialog.showModal();
 }
 
 function getSettingsForm() {
-  return {
-    endpoint: $("#endpointInput").value.trim(),
-    model: $("#modelInput").value.trim(),
-    apiKey: $("#apiKeyInput").value.trim(),
-  };
+  return { endpoint: $("#endpointInput").value.trim(), model: "Groq AI" };
 }
 
 async function requestCompletion(messages, configuration = settings) {
-  if (!configuration.endpoint || !configuration.model) throw new Error(t("connectionNeeded"));
+  if (!configuration.endpoint) throw new Error(t("connectionNeeded"));
   if (!endpointIsSafe(configuration.endpoint)) throw new Error(t("invalidEndpoint"));
-  const headers = { "Content-Type": "application/json" };
-  if (configuration.apiKey) headers.Authorization = `Bearer ${configuration.apiKey}`;
   let response;
   try {
     response = await fetch(configuration.endpoint, {
       method: "POST",
-      headers,
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: configuration.model, messages, stream: false }),
     });
   } catch {
@@ -303,7 +302,7 @@ async function sendMessage(text = messageInput.value) {
     if (!content) showToast(t("emptyInput"));
     return;
   }
-  if (!settings.endpoint || !settings.model) {
+  if (!settings.endpoint) {
     openSettings();
     showToast(t("connectionNeeded"));
     return;
@@ -368,20 +367,16 @@ $("#settingsForm").addEventListener("submit", (event) => {
     $("#settingsStatus").textContent = t("invalidEndpoint");
     return;
   }
-  if (!next.model) {
-    $("#settingsStatus").textContent = t("missingModel");
-    return;
-  }
   settings = next;
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ endpoint: settings.endpoint }));
   settingsDialog.close();
   render();
   showToast(t("connectionSaved"));
 });
 $("#clearSettings").addEventListener("click", () => {
-  settings = { endpoint: "", model: "", apiKey: "" };
+  settings = { endpoint: "", model: "Groq AI" };
   verifiedSettings = "";
-  localStorage.removeItem(SETTINGS_KEY);
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ endpoint: "" }));
   settingsDialog.close();
   render();
   showToast(t("connectionCleared"));
@@ -397,10 +392,6 @@ $("#clearHistory").addEventListener("click", () => {
 $("#testConnection").addEventListener("click", async () => {
   const candidate = getSettingsForm();
   const status = $("#settingsStatus");
-  if (!candidate.model) {
-    status.textContent = t("missingModel");
-    return;
-  }
   if (!candidate.endpoint || !endpointIsSafe(candidate.endpoint)) {
     status.textContent = t("invalidEndpoint");
     return;

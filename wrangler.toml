@@ -1,0 +1,15 @@
+name = "minab-bot-groq-proxy"
+main = "worker/index.js"
+compatibility_date = "2026-12-17"
+
+[vars]
+ALLOWED_ORIGINS = "https://mohamadmatinnazari9090-stack.github.io"
+GROQ_MODEL = "REPLACE_WITH_GROQ_MODEL_ID"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "DailyRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyRateLimiter"]
