@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090d18" />
+    <meta
+      name="description"
+      content="MINAB BOT — رابط گفت‌وگوی هوش مصنوعی با تمرکز بر حریم خصوصی و اتصال به سرویس دلخواه شما."
+    />
+    <title>MINAB BOT | دستیار هوشمند</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <a class="brand" href="#" aria-label="MINAB BOT صفحه اصلی">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 42 42" fill="none">
+                <path d="M21 3.5 37 12.75v16.5L21 38.5 5 29.25v-16.5L21 3.5Z" stroke="currentColor" stroke-width="1.5" />
+                <path d="m13 26.5 8-13 8 13M16.2 21.3h9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="21" cy="21" r="2" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="brand-copy"><strong>MINAB <b>BOT</b></strong><small>هوش مصنوعی، در اختیار تو</small></span>
+          </a>
+          <button class="icon-button sidebar-close" id="closeSidebar" aria-label="بستن منو" title="بستن منو">
+            <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <button class="new-chat-button" id="newChat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span data-i18n="newChat">گفت‌وگوی جدید</span>
+          <span class="shortcut">⌘ K</span>
+        </button>
+
+        <div class="sidebar-label" data-i18n="recent">گفت‌وگوهای اخیر</div>
+        <nav class="conversation-list" id="conversationList" aria-label="گفت‌وگوها"></nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="privacy-note">
+          <span class="privacy-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg></span>
+          <div><strong data-i18n="privacyTitle">حریم خصوصی، اولویت ماست</strong><p data-i18n="privacyCopy">گفت‌وگوها فقط در همین مرورگر ذخیره می‌شوند.</p></div>
+        </div>
+        <div class="developer-credit" data-i18n="developerCredit">ساخته شده توسط کامیونیتی برنامه‌نویسی شهید مصطفی علیخانی</div>
+        <button class="profile-button" id="openSettings">
+          <span class="avatar user-avatar">م</span>
+          <span class="profile-copy"><strong data-i18n="settings">تنظیمات اتصال</strong><small id="connectionSummary" data-i18n="notConfigured">مدل پیکربندی نشده</small></span>
+          <svg class="profile-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="topbar-leading">
+            <button class="icon-button menu-button" id="openSidebar" aria-label="باز کردن منو" title="منو">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <div class="model-indicator">
+              <span class="model-orb"><span></span></span>
+              <div><strong id="activeModel" data-i18n="assistant">دستیار MINAB</strong><small id="modelState"><i class="status-dot"></i><span data-i18n="offlineReady">آماده اتصال</span></small></div>
+              <svg class="model-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="secure-label"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg><span data-i18n="privateSession">جلسه خصوصی</span></div>
+            <button class="icon-button language-button" id="toggleLanguage" aria-label="Switch language" title="English">EN</button>
+            <button class="icon-button theme-button" id="toggleTheme" aria-label="تغییر پوسته" title="تغییر پوسته">
+              <svg viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="chat-scroll" id="chatScroll">
+          <div class="conversation" id="conversation" aria-live="polite"></div>
+        </section>
+
+        <footer class="composer-area">
+          <div class="composer-wrap">
+            <form class="composer" id="chatForm">
+              <textarea id="messageInput" rows="1" maxlength="12000" placeholder="هر چیزی که در ذهنته بپرس..." aria-label="پیام شما"></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-tools">
+                  <button class="tool-button" type="button" id="attachButton" title="افزودن فایل" aria-label="افزودن فایل">
+                    <svg viewBox="0 0 24 24"><path d="m21.4 11.1-8.5 8.5a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7L10 16.9a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg>
+                  </button>
+                  <input id="fileInput" type="file" hidden />
+                  <span class="composer-hint" data-i18n="enterToSend">برای ارسال Enter بزن</span>
+                </div>
+                <button class="send-button" id="sendButton" type="submit" aria-label="ارسال پیام">
+                  <svg viewBox="0 0 24 24"><path d="m5 12 14-7-4 14-3-6-7-1Z" /><path d="m12 13 7-8" /></svg>
+                </button>
+              </div>
+            </form>
+            <div class="composer-disclaimer" data-i18n="disclaimer">MINAB BOT ممکن است اشتباه کند. پاسخ‌های مهم را بررسی کنید.</div>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form class="settings-card" id="settingsForm" method="dialog">
+        <div class="settings-heading">
+          <div><span class="eyebrow" data-i18n="connection">اتصال</span><h2 data-i18n="connectionSettings">تنظیمات هوش مصنوعی</h2></div>
+          <button class="icon-button" id="closeSettings" type="button" aria-label="بستن">
+            <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <p class="settings-intro" data-i18n="settingsIntro">برای دریافت پاسخ واقعی، یک API سازگار با قالب OpenAI معرفی کنید. اطلاعات اتصال فقط در این مرورگر می‌ماند.</p>
+        <label class="field-label" for="endpointInput" data-i18n="endpoint">نشانی API</label>
+        <input class="settings-input" id="endpointInput" type="url" placeholder="https://your-provider.example/v1/chat/completions" autocomplete="url" />
+        <span class="field-hint" data-i18n="endpointHint">نشانی کامل chat completions؛ برای نمونه، آدرس محلی سرویس خودتان.</span>
+        <label class="field-label" for="modelInput" data-i18n="modelName">نام مدل</label>
+        <input class="settings-input" id="modelInput" type="text" placeholder="نام مدلی که سرویس شما ارائه می‌کند" autocomplete="off" />
+        <label class="field-label" for="apiKeyInput" data-i18n="apiKey">کلید API (اختیاری)</label>
+        <input class="settings-input" id="apiKeyInput" type="password" placeholder="در صورت نیاز سرویس" autocomplete="new-password" />
+        <p class="warning-note"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></svg><span data-i18n="keyWarning">کلید در حافظه محلی مرورگر ذخیره می‌شود؛ برای استفاده عمومی، اتصال را پشت یک سرور امن خودتان قرار دهید.</span></p>
+        <div class="settings-footer">
+          <div class="settings-maintenance"><button class="text-button" type="button" id="clearSettings" data-i18n="clearConnection">پاک‌کردن اتصال</button><button class="text-button" type="button" id="clearHistory" data-i18n="clearHistory">حذف همه گفت‌وگوها</button></div>
+          <div><button class="secondary-button" type="button" id="testConnection" data-i18n="testConnection">بررسی اتصال</button><button class="primary-button" type="submit" data-i18n="saveSettings">ذخیره تنظیمات</button></div>
+        </div>
+        <p class="settings-status" id="settingsStatus" role="status"></p>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+  </body>
+</html>
